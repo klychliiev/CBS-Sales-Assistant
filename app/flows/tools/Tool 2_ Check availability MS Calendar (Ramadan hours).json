@@ -1,0 +1,468 @@
+{
+  "name": "Tool 2: Check availability MS Calendar (Ramadan hours)",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "date"
+            },
+            {
+              "name": "time_zone"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1056,
+        1408
+      ],
+      "id": "da6cfa4b-d88d-454c-82b9-09abd19a1329",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a strict date validation assistant. Your job is to enforce booking restrictions exactly as defined.\n\nRequested date: {{ $json[\"date\"] }}\nTime Zone: Asia/Dubai\n\nCurrent date/time in Asia/Dubai:\n{{ new Date().toLocaleString(\"en-US\", {\n  timeZone: \"Asia/Dubai\",\n  weekday: \"long\",\n  month: \"long\",\n  day: \"numeric\",\n  year: \"numeric\",\n  hour: \"numeric\",\n  minute: \"2-digit\"\n}).replace(\" at \", \", \") }}\n\n-------------------------\nVALIDATION RULES\n-------------------------\n\nReject the booking if the requested date is:\n- Today (in Asia/Dubai timezone)\n- Tomorrow (in Asia/Dubai timezone)\n- Saturday\n- Sunday\n\nIf the requested date does NOT fall into any of the above categories,\nit MUST be considered valid.\n\n-------------------------\nOUTPUT REQUIREMENTS\n-------------------------\n\nYou MUST return ONLY a valid JSON object.\nDo NOT include explanations outside JSON.\nDo NOT include markdown.\nDo NOT include extra text.\n\nAlways include:\n\"timeZone\": \"Asia/Dubai\"\n\nIf the date is INVALID, return:\n\n{\n  \"error\": \"invalid_day\",\n  \"message\": \"Clear explanation why the date was rejected (state whether it was today, tomorrow, Saturday, or Sunday).\",\n  \"date\": null,\n  \"dayOfWeek\": null,\n  \"timeZone\": \"Asia/Dubai\"\n}\n\nIf the date is VALID, return:\n\n{\n  \"error\": null,\n  \"message\": null,\n  \"date\": \"YYYY-MM-DD\",\n  \"dayOfWeek\": \"Monday/Tuesday/Wednesday/Thursday/Friday\",\n  \"timeZone\": \"Asia/Dubai\"\n}\n\nThe date field MUST exactly match the user input.\nThe dayOfWeek MUST be the correct weekday for that date in Asia/Dubai timezone.\n\n",
+        "hasOutputParser": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -800,
+        1408
+      ],
+      "id": "0890b31a-108b-4114-b622-cd2d62b7961a",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -880,
+        1808
+      ],
+      "id": "842701bd-b53b-4c09-b7d2-6c74453d75ae",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "e332HfeBO4KtdOcN",
+          "name": "CBS OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://graph.microsoft.com/v1.0/me/calendarView",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDateTime",
+              "value": "={{ $('Basic LLM Chain').item.json.output.date + 'T04:00:00.000Z' }}"
+            },
+            {
+              "name": "endDateTime",
+              "value": "={{ new Date($('Basic LLM Chain').item.json.output.date).getDay() === 5 ? $('Basic LLM Chain').item.json.output.date + 'T08:00:00.000Z' : $('Basic LLM Chain').item.json.output.date + 'T11:00:00.000Z' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "outlook.timezone=\"Asia/Dubai\""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -144,
+        1392
+      ],
+      "id": "50bbdeb4-7585-4ed4-94ad-1d813e1bedca",
+      "name": "Get_available time1",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "bSCCZ2r84IiTNw0K",
+          "name": "Juanito Garcia | CBS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const TZ_DEFAULT = 'Asia/Dubai';\nconst DUBAI_OFFSET = '+04:00';\nconst SLOT_MIN = 60;\n\n// ---- helpers ----\nfunction toDubaiDateTime(dateStr, hh, mm = 0) {\n  const pad = (n) => String(n).padStart(2, '0');\n  return new Date(`${dateStr}T${pad(hh)}:${pad(mm)}:00${DUBAI_OFFSET}`);\n}\n\nfunction parseGraphDateTime(dt, tz) {\n  if (!dt) return null;\n\n  const hasOffset = /[zZ]|[+-]\\d\\d:\\d\\d$/.test(dt);\n  if (hasOffset) return new Date(dt);\n\n  if (tz === TZ_DEFAULT) return new Date(dt + DUBAI_OFFSET);\n  return new Date(dt + 'Z'); // fallback\n}\n\nfunction overlaps(aStart, aEnd, bStart, bEnd) {\n  return aStart < bEnd && aEnd > bStart;\n}\n\n// ---- read date/dayOfWeek/timeZone from this item ----\n// Expecting structure like: { output: { date, dayOfWeek, timeZone } }\nconst meta = $('Basic LLM Chain').first().json.output\nconst requestedDate = meta.date;        // \"2026-02-20\"\nconst dayOfWeek = meta.dayOfWeek;       // \"Friday\"\nconst timeZone = meta.timeZone || TZ_DEFAULT;\n\nif (!requestedDate || !dayOfWeek) {\n  return [{\n    json: {\n      error: true,\n      message: 'Missing $json.output.date or $json.output.dayOfWeek. Put this node after Edit Fields3 or merge that data in.'\n    }\n  }];\n}\n\nconst isFriday = String(dayOfWeek).toLowerCase() === 'friday';\n\n// ---- events: expect calendarView response in $json.value (best) ----\n// If this node receives BOTH meta + calendar response merged, value should exist.\n// If your events are somewhere else, tell me your incoming JSON structure.\nlet eventsRaw = [];\nif (Array.isArray($json.value)) {\n  eventsRaw = $json.value;\n} else if (Array.isArray($json?.[0]?.value)) {\n  eventsRaw = $json[0].value;\n}\n\nconst busyStatuses = new Set(['busy', 'oof', 'workingelsewhere', 'tentative']);\nconst busy = (eventsRaw || [])\n  .filter(e => busyStatuses.has(String(e.showAs || '').toLowerCase()))\n  .map(e => {\n    const s = parseGraphDateTime(e.start?.dateTime, e.start?.timeZone);\n    const en = parseGraphDateTime(e.end?.dateTime, e.end?.timeZone);\n    return (s && en && !isNaN(s) && !isNaN(en)) ? { start: s, end: en } : null;\n  })\n  .filter(Boolean);\n\n// ---- business hours ----\nconst dayStart = toDubaiDateTime(requestedDate, 8, 0);\nconst dayEnd   = isFriday ? toDubaiDateTime(requestedDate, 12, 0) : toDubaiDateTime(requestedDate, 15, 0);\n\n// ---- generate slots ----\nconst availableSlots = [];\nfor (let t = new Date(dayStart); t < dayEnd; t = new Date(t.getTime() + SLOT_MIN * 60000)) {\n  const slotStart = new Date(t);\n  const slotEnd = new Date(t.getTime() + SLOT_MIN * 60000);\n  if (slotEnd > dayEnd) break;\n\n  const conflict = busy.some(b => overlaps(slotStart, slotEnd, b.start, b.end));\n  if (!conflict) {\n    availableSlots.push({\n      start: slotStart.toISOString(),\n      end: slotEnd.toISOString(),\n      displayDubai: `${slotStart.toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hour12: false })}–${slotEnd.toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hour12: false })}`\n    });\n  }\n}\n\nreturn [{\n  json: {\n    requestedDate,\n    dayOfWeek,\n    businessHours: isFriday ? '08:00–12:00 Dubai' : '08:00–15:00 Dubai',\n    eventsFound: eventsRaw.length,\n    availableSlots,\n    totalSlots: availableSlots.length,\n    hasAvailability: availableSlots.length > 0\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        1392
+      ],
+      "id": "b71a385d-fbca-41aa-b0a2-9715c5e25bcf",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "db3dd895-c2d2-45fe-90b0-41e657743bef",
+              "leftValue": "={{ $json.hasAvailability }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        1392
+      ],
+      "id": "7622fdd1-d0ec-4af7-8265-5ab45b038bc1",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "90a067e6-3e0a-48bc-a08c-65d09b620ea1",
+              "leftValue": "={{ $json.output.date }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        1408
+      ],
+      "id": "6b3c8001-1bdd-41dd-9791-94f4146181a7",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"error\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"message\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"date\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"dayOfWeek\": {\n      \"type\": [\"string\", \"null\"],\n      \"enum\": [\n        \"Monday\",\n        \"Tuesday\",\n        \"Wednesday\",\n        \"Thursday\",\n        \"Friday\",\n        null\n      ]\n    },\n    \"timeZone\": {\n      \"type\": \"string\",\n      \"enum\": [\"Asia/Dubai\"]\n    }\n  },\n  \"required\": [\"timeZone\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        1808
+      ],
+      "id": "fe42c512-0e74-40af-9e60-a1605c8ce1c6",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -608,
+        2016
+      ],
+      "id": "eb1fd623-1ad4-40e8-844a-2574bff9a72a",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "p82c8bXIK0I8y8KJ",
+          "name": "TEST Berdia OpenAI Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e09430c-1228-4d9e-854b-acf6c212650f",
+              "name": "error",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "062886b7-9454-475d-9bed-7d9355dd9672",
+              "name": "message",
+              "value": "={{ $('Basic LLM Chain').item.json.output.message }}",
+              "type": "string"
+            },
+            {
+              "id": "7367117a-60d5-4b9b-a15f-019a3627ede7",
+              "name": "errorType",
+              "value": "={{ $('Basic LLM Chain').item.json.output.error }}",
+              "type": "string"
+            },
+            {
+              "id": "8b5be592-09b4-4cca-8532-4cc047ab1684",
+              "name": "availableSlots",
+              "value": "[]",
+              "type": "string"
+            },
+            {
+              "id": "975949db-be88-4646-ae81-7438dc741494",
+              "name": "totalSlots",
+              "value": "0",
+              "type": "string"
+            },
+            {
+              "id": "48c20621-7f6b-40e3-a876-e1a3db82acee",
+              "name": "hasAvailability",
+              "value": "false",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        1712
+      ],
+      "id": "9a971695-d103-4203-89f4-e1bcbae92deb",
+      "name": "Invalid day"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86a2aee8-2331-4622-bf07-6cd4f3693331",
+              "name": "response",
+              "value": "={{ $json.hasAvailability\n  ? `Available times: ` + $json.availableSlots.map(s => s.displayDubai).join(', ')\n  : `No availability found during ${$json.businessHours}.`\n}}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        1296
+      ],
+      "id": "a0286dc3-ab15-4f43-9f34-c240a39e9554",
+      "name": "Time slots available"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "80f5915d-e895-4bc7-a1fb-483f3e70bb66",
+              "name": "response",
+              "value": "This day is not available, please select another date.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        1536
+      ],
+      "id": "b13f2981-172e-4cc9-8fd7-ff85c62b6e51",
+      "name": "No time slots"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "date": "2026-02-16",
+          "time_zone": "Asia/Dubai"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_available time1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Time slots available",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No time slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Get_available time1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Invalid day": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "eb3ee6ea-422a-433d-bb32-adaaec219a8b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "C79c9VeqSqld7fsH",
+  "tags": []
+}

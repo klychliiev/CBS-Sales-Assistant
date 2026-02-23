@@ -1,0 +1,147 @@
+{
+  "name": "Conversation history file generation",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "whatsapp_chat_histories",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Start').item.json.conversation_session_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "81b5cc23-d795-42b9-b88f-708b08d8264e",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "UqjLDiaABrDTBOSA",
+          "name": "CBS Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c12bbebd-f867-4983-8988-23e659aa3353",
+              "name": "pdf_text",
+              "value": "= {{  $items(\"Get many rows\")   .map(i => {     const role = i.json.message.type === \"human\" ? \"🧑 User\" : \"🤖 Assistant\";      if (i.json.message.type === \"ai\") {       try {         const parsed = JSON.parse(i.json.message.content);         return `${role}:\\n${parsed.output.response}`;       } catch (e) {         return `${role}:\\n${i.json.message.content}`;       }     }      return `${role}:\\n${i.json.message.content}`;   })   .join('\\n\\n---\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "aa1b94a5-b911-4861-9558-c5252b1e7118",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.pdf_text ?? '';\nconst leadId = $('Start').first().json.id_firstItem;\n\nreturn [\n  {\n    json: {\n      ...$json,\n      leadId,\n    },\n    binary: {\n      data: {\n        data: Buffer.from(text, 'utf8').toString('base64'),\n        mimeType: 'text/plain',\n        fileName: 'conversation_history.txt',\n      },\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -16
+      ],
+      "id": "7cfd72c5-b63a-4dba-9c19-3fd69886fc9c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "conversation_session_id",
+              "type": "any"
+            },
+            {
+              "name": "id_firstItem",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "a02668bd-852d-49e1-95d5-c8be306e94c9",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        256,
+        -16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9011441d-528b-4794-a122-851e407f0668",
+  "meta": {
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "VzTQLMozCEKoAmpU",
+  "tags": []
+}

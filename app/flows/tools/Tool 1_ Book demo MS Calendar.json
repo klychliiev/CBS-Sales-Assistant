@@ -1,0 +1,230 @@
+{
+  "name": "Tool 1: Book demo MS Calendar",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "first_name"
+            },
+            {
+              "name": "last_name"
+            },
+            {
+              "name": "company"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "phone_number"
+            },
+            {
+              "name": "lead_type"
+            },
+            {
+              "name": "short_summary"
+            },
+            {
+              "name": "time_zone"
+            },
+            {
+              "name": "meeting_start_time"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -752,
+        128
+      ],
+      "id": "eac43cd7-9d95-4e86-a60a-e1c7fae43b3b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/me/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"subject\": \"CBS Meeting Request - {{ $('When Executed by Another Workflow').item.json.Name }}\",\n  \"body\": { \"contentType\": \"HTML\", \"content\": \"Thank you for registering for contacting CBS, your meeting has been setup...\" },\n  \"start\": {\n    \"dateTime\": \"{{ $json.start.dateTime }}\",\n    \"timeZone\": \"{{ $json.start.timeZone || 'Asia/Dubai' }}\"\n  },\n  \"end\": {\n    \"dateTime\": \"{{ $json.end.dateTime }}\",\n    \"timeZone\": \"{{ $json.end.timeZone || 'Asia/Dubai' }}\"\n  },\n  \"attendees\": [\n    {\n      \"emailAddress\": {\n        \"address\": \"{{ $('When Executed by Another Workflow').item.json.email }}\",\n        \"name\": \"{{ $('When Executed by Another Workflow').item.json.Name }}\"\n      },\n      \"type\": \"required\"\n    }\n  ],\n  \"isOnlineMeeting\": true,\n  \"onlineMeetingProvider\": \"teamsForBusiness\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -208,
+        128
+      ],
+      "id": "0e4d3c4d-b2b9-4106-9e30-7c8aff42a8b0",
+      "name": "Create_new_booking",
+      "retryOnFail": true,
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "bSCCZ2r84IiTNw0K",
+          "name": "Juanito Garcia | CBS"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f3ea550-3d81-40e3-be3a-fc7af13dec41",
+              "name": "response",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        0
+      ],
+      "id": "f6631a14-24f1-4f54-9374-827affdfc7ca",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e1f74c5-a5ea-4e13-bdbb-063dd270769d",
+              "name": "response",
+              "value": "booking failed, please try again",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        256
+      ],
+      "id": "713d0701-df72-4bec-9ff3-de6da119dee9",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the start time from the workflow trigger\nconst startTimeStr = $('When Executed by Another Workflow').item.json.meeting_start_time;\n\n// Parse the timezone offset and time manually to avoid automatic UTC conversion\nconst match = startTimeStr.match(/(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})([\\+\\-]\\d{2}:\\d{2})?/);\n\nif (match) {\n  const [, datePart, hours, minutes, seconds, offsetFromMatch] = match;\n  \n  // Default to Dubai offset (+04:00) if not provided in the input\n  const offset = offsetFromMatch || '+04:00';\n  \n  // Convert to a Date object\n  const startDate = new Date(`${datePart}T${hours}:${minutes}:${seconds}${offset}`);\n  \n  // Add 1 hour to get end time\n  const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);\n  \n  // Use Intl to format in Asia/Dubai timezone\n  const options = {\n    timeZone: \"Asia/Dubai\",\n    year: \"numeric\",\n    month: \"2-digit\",\n    day: \"2-digit\",\n    hour: \"2-digit\",\n    minute: \"2-digit\",\n    second: \"2-digit\",\n    hour12: false\n  };\n  \n  const formatter = new Intl.DateTimeFormat('en-CA', options);\n  \n  // Format start time\n  const startParts = formatter.formatToParts(startDate);\n  const getStart = type => startParts.find(p => p.type === type)?.value;\n  const formattedStart = `${getStart('year')}-${getStart('month')}-${getStart('day')}T${getStart('hour')}:${getStart('minute')}:${getStart('second')}`;\n  \n  // Format end time\n  const endParts = formatter.formatToParts(endDate);\n  const getEnd = type => endParts.find(p => p.type === type)?.value;\n  const formattedEnd = `${getEnd('year')}-${getEnd('month')}-${getEnd('day')}T${getEnd('hour')}:${getEnd('minute')}:${getEnd('second')}`;\n  \n  // Return in the structure expected by your email template\n  return [{\n    start: {\n      dateTime: formattedStart,\n      timeZone: \"Asia/Dubai\"\n    },\n    end: {\n      dateTime: formattedEnd,\n      timeZone: \"Asia/Dubai\"\n    }\n  }];\n} else {\n  // Fallback if parsing fails\n  return [{\n    start: {\n      dateTime: startTimeStr,\n      timeZone: \"Asia/Dubai\"\n    },\n    end: {\n      dateTime: startTimeStr,\n      timeZone: \"Asia/Dubai\"\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        128
+      ],
+      "id": "d11cf7db-0abc-4d1c-ab55-0c40994b0a90",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "toRecipients": "juanito.garcia@cbs-uae.ae",
+        "subject": "={{ $json.subject }}",
+        "bodyContent": "={{ $json.subject }} booked on {{ DateTime.fromISO($json.start.dateTime).toFormat('dd/MM/yyyy, HH:mm') }}.\n\nMeeting Details:\n- Date: {{ DateTime.fromISO($json.start.dateTime).toFormat('dd/MM/yyyy') }}\n- Start Time: {{ DateTime.fromISO($json.start.dateTime).toFormat('HH:mm') }}\n- End Time: {{ DateTime.fromISO($json.end.dateTime).toFormat('HH:mm') }}\n\nYou can join the meeting using URL: {{ $json.onlineMeetingUrl }}\nBest regards,\nYour AI assistant. ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c37fd35b-e278-4431-9d23-20b70def96af",
+      "name": "Send a message",
+      "webhookId": "dc460835-dd89-40eb-aad3-727159e55e47",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "bSCCZ2r84IiTNw0K",
+          "name": "Juanito Garcia | CBS"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_new_booking": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Create_new_booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "a27f8de0-5790-4dc3-a3eb-d77d77a60c03",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "aLCck6X8FAe0-G0eQrD4J",
+  "tags": []
+}

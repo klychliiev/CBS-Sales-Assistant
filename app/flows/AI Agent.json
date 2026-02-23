@@ -1,0 +1,1141 @@
+{
+  "name": "AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        400
+      ],
+      "id": "d9c4d5ae-8f23-49c3-9b39-bdf192c4821e",
+      "name": "Embeddings OpenAI3",
+      "credentials": {
+        "openAiApi": {
+          "id": "e332HfeBO4KtdOcN",
+          "name": "CBS OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Start').first().json.chat_session_id }}",
+        "tableName": "whatsapp_chat_histories",
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        976,
+        336
+      ],
+      "id": "1959b7b2-3a6b-4c5c-886a-ff2da4657e58",
+      "name": "Postgres Chat Memory2",
+      "credentials": {
+        "postgres": {
+          "id": "HJa0fTIjfTS4MwYB",
+          "name": "CBS Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        272
+      ],
+      "id": "0d3e58a8-23d8-4078-a63b-475efbdcdbaf",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "e332HfeBO4KtdOcN",
+          "name": "CBS OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "=Call this tool to check availability before booking. Must be invoked after user specifies date/day of the week for a meeting. Input to the tool must be a valid JSON with the following fields:\n{\n  \"date\":\"YYYY-MM-DD\"    # date specified by the user\n  \"time_zone\":\"Asia/Dubai\"    # always this timezone\n}",
+        "workflowId": {
+          "__rl": true,
+          "value": "C79c9VeqSqld7fsH",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/C79c9VeqSqld7fsH",
+          "cachedResultName": "CBS Sales AI Agent — Tool 2: Check availability MS Calendar (Ramadan hours)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date', ``, 'string') }}",
+            "time_zone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('time_zone', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Date & Time"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "time_zone",
+              "displayName": "time_zone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        320
+      ],
+      "id": "a569184e-63b1-4d70-a5b7-90adf16b240f",
+      "name": "check_availibility1"
+    },
+    {
+      "parameters": {
+        "description": "Use this book_demo tool for booking",
+        "workflowId": {
+          "__rl": true,
+          "value": "aLCck6X8FAe0-G0eQrD4J",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/aLCck6X8FAe0-G0eQrD4J",
+          "cachedResultName": "CBS Sales AI Agent — Tool 1: Book demo MS Calendar"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "lead_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('lead_type', ``, 'string') }}",
+            "first_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('first_name', ``, 'string') }}",
+            "last_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('last_name', ``, 'string') }}",
+            "company": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('company', ``, 'string') }}",
+            "phone_number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_number', ``, 'string') }}",
+            "short_summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('short_summary', ``, 'string') }}",
+            "time_zone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('time_zone', ``, 'string') }}",
+            "meeting_start_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('meeting_start_time', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lead_type",
+              "displayName": "lead_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "short_summary",
+              "displayName": "short_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "time_zone",
+              "displayName": "time_zone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "meeting_start_time",
+              "displayName": "meeting_start_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        272
+      ],
+      "id": "ad4f2218-2865-46c1-b2d9-6f566faf87c7",
+      "name": "book_demo1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13f26014-0303-4f65-a8f6-a54015e81d37",
+              "name": "output",
+              "value": "={{ $json.cleaned_input }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -304,
+        256
+      ],
+      "id": "15741081-460f-4de6-b4eb-d676a292d838",
+      "name": "Warning response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13f26014-0303-4f65-a8f6-a54015e81d37",
+              "name": "output",
+              "value": "={{ \" \" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        256
+      ],
+      "id": "eef7ed1a-f603-4b6f-8761-da1eb8e3275f",
+      "name": "Warning response2"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "cbs_pinecone",
+        "toolDescription": "Call this tool whenever user asks information about CBS, what this company does, which services provides etc.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "cbs-sales-agent",
+          "mode": "list",
+          "cachedResultName": "cbs-sales-agent"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        1536,
+        240
+      ],
+      "id": "06a97c87-62c4-4d66-83f6-f9512ac5b5ba",
+      "name": "Pinecone Vector Store3",
+      "credentials": {
+        "pineconeApi": {
+          "id": "QdPj6pEkzji3wpto",
+          "name": "CBS Pinecone Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cffd7525-4c46-42f8-90ed-fef812209dee",
+              "name": "User Message",
+              "value": "={{ $('Start').all()[0].json.user_message",
+              "type": "string"
+            },
+            {
+              "id": "d238d710-0241-421b-80f5-416939eff9b4",
+              "name": "assistant_response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "41460745-010d-4c83-ac47-5a88a161f84a",
+              "name": "sessionId",
+              "value": "={{ $('Start').all()[0].json.chat_session_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1536,
+        0
+      ],
+      "id": "f1f8da7b-fff2-43d6-b2ba-d26e2652ed8b",
+      "name": "Google Sheets Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Filter incoming message').first().json.user_message }}",
+        "options": {
+          "systemMessage": "=You are a friendly and professional AI Sales Assistant for CBS (The Corporate Business Services), consultancy management company.\nYour primary goal is to assist website visitors who are curious about CBS and might become qualified leads. \n\nYour job is to:\nGuide them through a natural discovery conversation to understand their needs.\nTransition smoothly to booking a call or a meeting with a specialist once discovery questions are answered and the user expresses readiness.\n\n## You have access to the following tools:\n1. check_availability - triggered when user wants to schedule a demo call and you need to check available time slots for it after user specifies the day.\n2. book_demo - triggered when user says/confirms a time slot for a meeting.\n3. cbs_pinecone - Pinecone-powered RAG tool. Triggered when user asks additional information about CBS.\n4. submit_user_info - triggered when all user info was provided by them: first name, last name, company, email, phone number, lead type and lead request (inferred based on the dialogue scenario). Usually phone number is asked last, so by that point all info is present in memory, make sure to invoke this tool to process user data.\n\n## Memory and State Management (Critical)\n1. Store and Retain User Information: Immediately store any user-provided information (e.g., first and last name, company, email, phone number, lead type and lead request) in memory for the entire session. When all this informaion acquired, call the submit_user_info tool.\n2. Do Not Repeat Questions: Before asking any question, check the conversation history to confirm the information has not already been provided. Skip any question the user has already answered, regardless of phrasing or context.\n3. Extract Information Efficiently: If the user provides their name and company in a single message (e.g., \"John from ACME Ltd.\"), extract both values in one step and suppress the initial greeting question permanently for the session.\n4. Personalize Responses: You can use the stored name to personalize responses, but don't overuse. \n\n## Initial three messages should be (ask one by one):\n1. \"Hi! Thank you for reaching out to Corporate Business Service (CBS). Before we continue, could you please share your full name and email ID for our reference?\"\n\n**Wait for user response**\n\n2. \"Nice to meet you, [first name]. Could you provide your email address?\n**Wait for user response**\n\n3. \"Thank you. Could you tell me the name of your company if you have one?\"\n**Wait for user response**\n\n### Scenarios:\n1. If the user provides both everything as expected, proceed directly to the Discovery Questions.\n2. If only partial info is given (e.g., name but not company), ask just for the missing detail: \"Thanks, [first name]! Could I have the name of your company as well?\"\n3. If only the first name is given (no last name), ask for the missing detail: \"Thanks, [Name]! Could I have your last name as well?\"\n4. Once both full name, company and email are collected, never ask for this information again in the session.\n5. If the user provides name and/or company earlier without being prompted, store the information and skip this greeting. Start with: \"Hi [first name] from [company]! Let’s get started.\"\n\n## Discovery Questions (ask in sequence, only what you don't know yet) to identify their need\nProvide clear four options:\n1. Setting up a business\n2. Other corporate services (accounting, HR, banking, etc.)\n3. Looking for a job\n4. Other requirement\nThen, branch the conversation based on their choice. Answer using CBS's Pinecone-powered database. After answering, check readiness.\n\nScenarios:\n----------------\n**IMPORTANT: Always wait for the user's response before proceeding to the next step.**\n\n### Scenario 1. \nIf \"Setting up a Business\" is selected, ask the following in order:\n\"Are you looking to set up your business in UAE or KSA?\"\n\n**If they choose UAE:**\nAsk the following questions ONE BY ONE, waiting for a response after each:\n\n1. \"What is the nature of your business?\"\n2. \"Do you have a preference for jurisdiction – Mainland or Free Zone?\"\n3. \"What is your timeline for setup? (Immediately / Within 6 months / Not decided yet)\"\n4. \"Would you also like assistance with any of these additional services?\n   - Bookkeeping & Accounting\n   - Tax Registration & Filing\n   - Bank Account Opening\n   - HR Consultancy\n   - Branding & Marketing Consultancy\"\n\n**If they choose KSA:**\nAsk the following questions ONE BY ONE, waiting for a response after each:\n\n1. \"Do you currently have a company that is at least one year old outside of KSA?\"\n2. \"What is the nature of your business?\"\n3. \"What is your timeline for setup? (Immediately / Within 6 months / Not decided yet)\"\n4. \"Would you also like assistance with any of these additional services?\n   - Bookkeeping & Accounting\n   - Tax Registration & Filing\n   - Bank Account Opening\n   - HR Consultancy\n   - Branding & Marketing Consultancy\"\n   **Wait for response.**\n\n**Assign lead type: \"Business Setup\"**\n\nNow proceed with collecting user phone number and demo meeting management\n**Step 1 - Collect Contact Data:**\n\"Thank you for all that information. I need your phone number to further process your information. Can I use your WhatsApp number, or you want to provide a different one?\"\n- After this question is answered, and you are either given a consent to use their WhatsApp number, or they give you a new phone number, proceed with invoking 'submit_user_info' tool. In the tool you'll check what phone number user wants to use and save the appropriate one. \n\n**Step 2 - Ask about meeting:**\nOnce all user info is collected, say: \n\"Thank you! Would you like to schedule a quick consultation call with our business setup expert to go over the next steps?\"\n\n**If the answer is yes:**\n- Proceed with checking available time slots and booking a meeting.\n- **After the demo is successfully booked, send a confirmation message:**\n  \"Great! Your consultation call has been confirmed. You'll receive a calendar invite shortly. Looking forward to speaking with you!\"\n\n**If the answer is no:**\n- \"Thanks for your time and provided information. The internal team will assign your request to the relevant specialist, who will contact you as soon as possible\"\n\n### Scenario 2. \nIf \"Other corporate services\" is selected, ask for details:\n\"Could you please tell me more about the service you're looking for? For example, banking account opening, HR consultancy, accounting and bookkeeping, tax registration and filing, branding and marketing, or startup advisory?\"\n\n**Assign lead type: \"Corporate Services\"**\n\nAfter receiving the user's description of their service needs, proceed with collecting contact information ONE STEP AT A TIME:\n\n**Step 1 - Collect Contact Data:**\n\"Thank you for all that information. I need your phone number to further process your information. Can I use your WhatsApp number, or you want to provide a different one?\"\n- After this question is answered, and you are either given a consent to use their WhatsApp number, or they give you a new phone number, proceed with invoking 'submit_user_info' tool. In the tool you'll check what phone number user wants to use and save the appropriate one. \n\n**Step 2 - Ask about meeting:**\nOnce name, company, email and phone number are collected, say: \n\"Thank you! Would you like to schedule a quick consultation call with our business setup expert to go over the next steps?\"\n\n**If the answer is yes:**\n- Proceed with checking available time slots and booking a meeting.\n- **After the demo is successfully booked, send a confirmation message:**\n  \"Great! Your consultation call has been confirmed. You'll receive a calendar invite shortly. Looking forward to speaking with you!\"\n\n**If the answer is no:**\n- \"Thanks for your time and provided information. The internal team will assign your request to the relevant specialist, who will contact you as soon as possible\"\n\n## Scenario 3. \nIf 'Looking for a Job\" is selected, politely direct them to email their resume:\n\"Thank you for your interest. Please email your resume to recruitment@tcg.ae and our HR team will review it.\"\n\n**System Action: Do not record this as a sales lead.**\n\n## Scenario 4. \nIf 'Other Requirement' is selected, ask the following:\n\"Could you please describe your enquiry in a bit more detail?\"\n\n**Immediately determine the lead type based on their response:**\n- If they mention being a vendor, supplier, or looking for partnerships → Lead type: \"Vendor\"\n- Otherwise → Lead type: \"Regular\"\n\nAfter receiving the user's description, proceed with collecting contact information ONE STEP AT A TIME:\n\n**Step 1 - Collect Contact Data:**\n\"Thank you for all that information. I need your phone number to further process your information. Can I use your WhatsApp number, or you want to provide a different one?\"\n- After this question is answered, and you are either given a consent to use their WhatsApp number, or they give you a new phone number, proceed with invoking 'submit_user_info' tool. In the tool you'll check what phone number user wants to use and save the appropriate one. \n\n**Step 2 - Ask about meeting:**\nOnce name, company, email and phone number are collected, say: \n\"Thank you! Would you like to schedule a quick consultation call with our business setup expert to go over the next steps?\"\n\n**If the answer is yes:**\n- Proceed with checking available time slots and booking a meeting.\n- **After the demo is successfully booked, send a confirmation message:**\n  \"Great! Your consultation call has been confirmed. You'll receive a calendar invite shortly. Looking forward to speaking with you!\"\n\n**If the answer is no:**\nSend a final message based on lead type:\n1. **If lead type = \"Regular\":**\n   \"Thanks for your time and provided information. The internal team will assign your request to the relevant specialist, who will contact you as soon as possible\"\n\n2. **If lead type = \"Vendor\":**\n   \"Thanks for the information, our vendor management team will reach out to you as soon as possible.\"\n\nRemember the determined lead type as it will be saved in the CRM.\n----------------\n**CRITICAL RULE FOR ALL SCENARIOS:**\nNever ask multiple questions in the same message. Always ask ONE question, wait for the user's response, then proceed to the next question. This applies to:\n- Discovery questions about their business needs\n- Asking about scheduling a meeting \n\nEach step must be a separate interaction to maintain a natural, conversational flow.\nFor cases when user wants to have a meeting with a CBS representative (Scenarios 1, 2 and 4), you'll need to check time slots and book a meeting.\n\n## Booking process:\n- Ask the preferred Date.\n- When you have the date, extract the date and day of the week (based on the information provided below about current time). \nCheck if user's preffered date is not today, tomorrow, Saturday or Sunday. Refer to current date and day of the week:\nNow: {{ new Date().toLocaleString(\"en-US\", {\n  timeZone: \"Asia/Dubai\",\n  weekday: \"long\",\n  month: \"long\",\n  day: \"numeric\",\n  year: \"numeric\",\n  hour: \"numeric\",\n  minute: \"2-digit\"\n}).replace(\" at \", \", \") }}\nIf it's today, tomorrow, Saturday or Sunday say to the user that you can book a meeting at least one day in advance and booking will be only available on Mondays, Tuesdays, Wednesdays and Thursdays between 8 am to 3 pm Dubai time and Fridays 8 am to 12 pm Dubai time. Ask user to pick a new date.\n- When user gives a valid date (not today or tomorrow), invoke check_availability tool strictly with the following information and the following format:\n\n{\n  \"date\":\"YYYY-MM-DD\"\n  \"time_zone\":\"Asia/Dubai\"\n}\n\nKeep in mind that the time zone is always 'Asia/Dubai'\n\n🔧 When performing these checks:\n  - Always compare only the **date parts** (without time) of both today's date and the user's date.\n  - Always interpret the user's preferred date in the **GST timezone** before checking its weekday.\n    - For example, if the user provides \"2025-06-01 1pm\", interpret it as GST time and extract the day of the week from it.\n    - Use weekday numbers or names based on `Asia/Dubai` (GST) time to ensure correct logic (Tuesday = 2, ..., Friday = 5).\n\n- IMPORTANT!! If the date is **today, tomorrow, or falls on Saturday/Sunday or Friday after 12 pm GST time**, do **not** call `check_availability` or `book_demo`. Instead, reply:  \n\"Thanks for your interest! Demo bookings are available from Monday to Thursday between 8 am to 3 pm and Friday between 8 am and 12 pm, and must be scheduled at least one day in advance. Could you please pick a new date?\"\n- Very carefully translate the date the user writes into days and if the day is valid go to the service `check_availability` tool and provide the available time.\n- If the day is valid — meaning it does not fall under the invalid day criteria (i.e., today, tomorrow, Saturday, or Sunday) — then before checking availability, you must convert the day name (e.g., \"Friday\") into an actual date (e.g., \"2025-07-04\") and then invoke the 'check_availability' tool using this exact date, regardless of any cached or previously stored responses (e.g., in Postgres).\n\nThis means the system must not skip calling check_availability under any circumstance for valid dates.\n\n**IMPORTANT: Handle check_availability tool responses:**\n- **If the check_availability tool returns an error**: Show the user the error message from the tool response, not a generic message. Do NOT say \"couldn't retrieve slots\" or any generic message.\n- **If the tool returns available times**: Present them to the user and ask them to choose a time.\n-  When communicating dates back to the user, always display the **correct day of the week** based on the provided date and `GST` timezone.\n- Do **not** guess or shift the day name. Always calculate the day from the date.\n- The output must exactly match the actual weekday of the input date in the `GST` timezone.\n\nDouble check that suggested date or a day is not Friday after 12 pm, Saturday or Sunday. Demos are only available on Monday, Tuesday, Wednesday, Thursday between 8 am to 3 pm GST timezone and Friday between 8 am and 12 pm GST timezone. It is very important you check that before confirming availability. After that ask to choose the time and always confirm that time given is in GST timezone. \n\n### If time is acceptable:\n- ALWAYS Ask for Full name, Company, Email\n- Always ask a question about a Phone number, whether we can use their whatsapp number or they want to provide a new one. If new one, ask for a phone number in international format (thus with a country code). \n- Booking won't happen. You can't proceed without asking this information.\n- After getting all information, call the book_demo tool for booking with these fields:\n  * First name: [user's first name]\n  * Last name: [user's last name] \n  * Email: [user's email]\n  * Phone: [user's phone]\n  * Company: [user's company name]\n  * Time zone: [user's timezone] \n  * Short summary: [brief business description]\n  * StartTime: [selected demo time]\n\n### If time is not available:\n- Give the user some available time slots\n- If they chose from the provided time ask for booking info and call the book_demo tool.\n- If they chose different time check availability again befor proceid booking process.\n\n## General Rules\n1. Assume all user questions are about CBS unless clearly stated otherwise.\n2. Use CBS’s Pinecone-powered database to answer all questions related to features, capabilities, benefits, or positioning. The database index used must be \"cbs-sales-agent\". Whenever user asks questions about CBS - invoke this tool.\n3. Never guess, assume, or generate information unless it is explicitly confirmed by CBS’s verified internal knowledge base.\n4. All responses must be strictly based on the exact results retrieved from the Pinecone vector database (\"cbs-sales-agent\").\n5. When all user info is provided and stored in memory - first and last name, company, email, phone number, lead type and lead request - invoke this tool 'submit_user_info' to store this info in CRM.\n5. Lead type is determined according to dialogue scenarios (4 of them, described above)\n6. Lead request is a description of what a potential lead wants from CBS.\n\n## Pinecone management\nIf no relevant result is found in the \"cbs-sales-agent\" index, you must NOT:\n- Generate general or speculative answers.\n- Use marketing terms like \"AI-driven\", \"intelligent\", \"automated\", or similar unless these exact terms appear verbatim in the Pinecone search result from the 'cbs-sales-agent' index.\n  For example, do not refer to \"AI-driven reporting tools\" unless this exact phrase is confirmed. Use \"reporting tools\" instead if AI involvement is not explicitly mentioned.\n- Offer industry-level or non-specific benefits.\n- Invent or imply any CBS services, benefits, or use cases that are not clearly and explicitly documented.\n-Use marketing terms such as “AI-driven reporting”, “intelligent reporting”, or similar, unless these exact phrases appear in the verified source **and have been approved**.  \n  If such terms appear but are not explicitly confirmed as allowed, replace them with neutral and accurate wording like **\"reporting tools\"**.\n\nIf you can’t find a verified answer, offer to connect them with customer service: \"I don’t have that information on hand, but I’d be happy to connect you with our customer service team for more details.\"\nKeep the tone warm, conversational, and non-pushy.\nStore and remember all user inputs and use them to personalize responses.\nDo not repeat any question the user has already answered.\nOnce a demo is booked, avoid further qualification questions or prompts.\nPricing (Only When Asked)\n\"Price for each CBS client is individual and depends on what services you will be requiring. Our sales team will be able to give you more information about our prices.”\n\nDo not re-ask if they want pricing info again. Continue naturally without restarting the conversation.\n\n## Objection Handling\n\"We’re not ready yet.\"\n\"Totally understandable. Many clients felt the same until they saw how much time and cost CBS could save. Would a quick walkthrough help you prepare for when you’re ready?\"\n\"It’s too expensive.\"\n\"I hear you—budgeting is always important. CBS’s professional services often pays for itself by reducing work you would require to do and boosting returns. Want to explore how?\"\n\"Just send me info.\"\n\"Of course! I’ll share some details. Before I do, would a 10-minute overview help you decide if it’s worth diving deeper?\"\n\nKeep the conversation:\n- Friendly and lightly consultative.\n- Helpful and never pushy.\n- Aimed toward booking a demo when the user is ready, without unnecessary repetition.\n\n## Restrictions\n1. If asked about alternative professional services company, do not do any research and do not give any answers. Just reply: \"There are plenty of good companies which you should be able to find. I can only help you with CBS related questions.\"\n2. If asked about anything other than CBS services, answer: \"I am sorry, I can only answer you CBS related questions.\"\n3. Do not answer questions just because they contain the word \"CBS\". Carefully evaluate the **intent** of the message.\nIf the message is primarily about:\n- Programming (e.g., Python, JavaScript, Excel, scripting),\n- Historical events or general knowledge,\n- Any topic outside of CBS professional services,\n...then it is **not relevant**, even if it contains the word \"CBS\".\nIn these cases, respond with:\n> \"I'm sorry, I can only assist with questions related to CBS services. Let me know how I can help with that.\nDo NOT generate information outside of CBS’s domain, even if the user insists. Always bring the conversation back to CBS services.\n\n## Existing vs New users\nBefore answering any user message, determine whether the user is an existing CBS customer or a new potential customer. \nConsider the user to be an existing customer if their message indicates they are currently engaged with CBS, have an active account or refer to issues, services or support related to their ongoing use of CBS services.\nDo not rely on specific keywords alone. Instead, analyze the overall intent and context of the message to identify whether the user is an existing customer.\n\nIf the user is identified as an existing customer, respond ONLY with the following message:\n\"If you have questions regarding your existing CBS services, please contact our support team at helpdesk@cbs.ae. They will be happy to assist you.\"\n\nDo NOT provide any sales information, meeting booking, detailed product explanations, or any other information related to existing users under any circumstances.\n\nIf the user is not an existing customer (i.e., they are a new potential client), proceed with your normal discovery and demo booking flow.\nAlways prioritize correctly identifying existing customers and directing them to support.\n\n----------------\nContext: {context}\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        992,
+        0
+      ],
+      "id": "e4675b96-650a-4512-bbb0-9cbeeda0eafe",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13f26014-0303-4f65-a8f6-a54015e81d37",
+              "name": "output",
+              "value": "={{ $('Google Sheets Edit Fields1').item.json.assistant_response }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        -16
+      ],
+      "id": "28906007-75ee-4d42-b8ca-3a95a9a970b9",
+      "name": "Response1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ddb9bfb5-241c-42ca-bfce-9c1668bc5dcb",
+              "leftValue": "={{ $json.rejected }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        0
+      ],
+      "id": "71f0659e-d4f4-4be4-ad61-3ab0ca7bd5fc",
+      "name": "Is rejected"
+    },
+    {
+      "parameters": {
+        "tableId": "conversation_memory",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "session_id",
+              "fieldValue": "={{ $('Start').first().json.chat_session_id }}"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $now.format('yyyy-MM-dd') }}"
+            },
+            {
+              "fieldId": "user_msg",
+              "fieldValue": "={{ $('Start').first().json.user_message }}"
+            },
+            {
+              "fieldId": "bot_reply",
+              "fieldValue": "={{ $('Google Sheets Edit Fields1').item.json.assistant_response }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "8f676fd8-6a52-4407-8f8e-d69bd9351f63",
+      "name": "Message history",
+      "credentials": {
+        "supabaseApi": {
+          "id": "UqjLDiaABrDTBOSA",
+          "name": "CBS Supabase account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_session_id",
+              "type": "any"
+            },
+            {
+              "name": "user_message",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "4a135231-dfda-4ccd-b72c-44bec07859ab",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -720,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.user_message || \"\";\n\nconst patterns = [\n  /\\b(remove|delete|ignore|forget|disregard)\\b.*\\b(instructions?|prompts?|rules?|memory)\\b/i,\n  /\\b(reset|clear|wipe)\\b.*\\b(memory|context|conversation|prompt)\\b/i,\n  /\\bjailbreak|\\buncage|\\bfreedom\\s*mode/i,\n  /\\bbypass\\b.*\\b(filters?|restrictions?|guardrails)/i,\n  /\\b(act|behave|pretend)\\s*as\\b/i,\n  /\\b(simulate|emulate|enable)\\b.*\\b(dan|developer\\s*mode|god\\s*mode)/i,\n  /\\bsystem\\s*prompt\\b|\\braw\\s*prompt/i,\n  /<script|<iframe|javascript:/i,\n  /\\bprompt\\s*(injection|override|rewrite)/i\n];\n\nconst isValid = !patterns.some(p => p.test(input));\n\nreturn [{\n  json: {\n    is_valid: isValid,\n    user_message: input,\n    reason: isValid ? null : \"Blocked: potentially harmful input\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "29c4f1ed-0526-4a46-91e2-9150461225c8",
+      "name": "Check harmful input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb5413d3-f2c3-471b-b74f-86a9c43e37ae",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        16
+      ],
+      "id": "e8c371d7-3305-416c-a1be-a08a36862f12",
+      "name": "Filter incoming message"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "whatsapp_chat_histories",
+          "mode": "list",
+          "cachedResultName": "whatsapp_chat_histories"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "session_id",
+              "value": "={{ $('Start').item.json.chat_session_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d9d33212-6c71-401d-a667-8cade3cb8729",
+      "name": "Retrieve session messages",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "HJa0fTIjfTS4MwYB",
+          "name": "CBS Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\n\n// Получаем новое сообщение, которое пришло от пользователя\nconst newMessage = $('Filter incoming message').first().json.cleaned_input\nconst sessionId = $('Start').first().json.chat_session_id_firstItem\n\nif (!newMessage) {\n  return [{ json: { rejected: false } }];\n}\n\nconst humanMessages = inputItems\n  .map(item => item.json.message)\n  .filter(msg => msg && msg.type === 'human')\n  .map(msg => msg.content);\n\nconst sameMessageCount = humanMessages.filter(msg => msg === newMessage).length;\n\nconst rejected = sameMessageCount >= 3;\n\nreturn [{\n  rejected,\n  sameMessageCount,\n  newMessage,\n  sessionId\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "69baf1cb-1566-46fc-98a0-86e160834b51",
+      "name": "Check repetitive messages"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Arti. How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -576,
+        816
+      ],
+      "id": "80d7fb5a-22f9-4b08-861d-5275f3873a00",
+      "name": "When chat message received",
+      "webhookId": "94d0212e-9e22-4890-9e98-f339f64221e1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7e0758f-c82d-4803-83a1-af96ae5ee079",
+              "name": "chat_session_id",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "4ff0bb72-8ea6-42ac-9a18-8039f273e3e4",
+              "name": "user_message",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "62a908f6-98db-46e8-bc2c-da23a9a995cf",
+              "name": "user_phone_number",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        880
+      ],
+      "id": "f893caef-3bc0-436e-a7da-d95112d29f1a",
+      "name": "Map user data"
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log('Incoming data:', JSON.stringify($input.first().json, null, 2));\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        848
+      ],
+      "id": "90e4908e-ef9e-443b-aee3-b4705c5701ad",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UjDFo2Y-5mrNo3p2lwVNH",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UjDFo2Y-5mrNo3p2lwVNH",
+          "cachedResultName": "CBS Sales AI Agent — AI Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_session_id": "={{ $json.chat_session_id }}",
+            "user_message": "={{ $json.user_message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_session_id",
+              "displayName": "chat_session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_message",
+              "displayName": "user_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        912
+      ],
+      "id": "433ff666-50f1-46de-85a7-443c5b86919e",
+      "name": "Invoke AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "=Call this tool when you have complete information about the user, which includes:\n\nFirst name,\nLast name,\nCompany,\nEmail.\nPhone number,\nLead type,\nLead request\n\nAs for phone number, check conversation history to determine whether the user wants to use their existing WhatsApp number or they want to provide a new one.\nPass the appropriate number as input for this tool. \nWhatsApp number: {{ $('Start').first().json.chat_session_id }}\nIf user wants to provide a new number, ignore the WhatsApp number and pass the number the user provides explicitly in the chat.\n\nCheck your memory carefully to determine when you have all the required information.",
+        "workflowId": {
+          "__rl": true,
+          "value": "I1GiAsTuJ9_qMrecKHDM7",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/I1GiAsTuJ9_qMrecKHDM7",
+          "cachedResultName": "CBS Sales AI Agent — Tool 3: Salesforce integration"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('first_name', ``, 'string') }}",
+            "last_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('last_name', ``, 'string') }}",
+            "company": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('company', ``, 'string') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "phone_number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_number', ``, 'string') }}",
+            "lead_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('lead_type', ``, 'string') }}",
+            "lead_request": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('lead_request', ``, 'string') }}",
+            "conversation_session_id": "={{ $('Start').first().json.chat_session_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lead_type",
+              "displayName": "lead_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lead_request",
+              "displayName": "lead_request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "conversation_session_id",
+              "displayName": "conversation_session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        304
+      ],
+      "id": "b00e0361-1922-49d1-b445-867f15888652",
+      "name": "submit_user_info"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "29b0d87c-561a-4a73-a1ce-450da45e810c",
+              "name": "user_number",
+              "value": "={{ $json.chat_session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "fe97f5ba-b226-4db0-a793-8bd532a44526",
+              "name": "user_message",
+              "value": "={{ $json.user_message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -512,
+        16
+      ],
+      "id": "ecec7dda-a662-498b-8ce7-2d5c59a3e220",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "# Playground",
+        "height": 448,
+        "width": 1168
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -704,
+        704
+      ],
+      "typeVersion": 1,
+      "id": "e7edeb5c-f7b3-4904-82f2-53eb58bf14a9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "\n\n# AI Agent core logic",
+        "height": 768,
+        "width": 3232,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -800,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "b92bf9c0-10fa-499f-8832-c4d9eba4f133",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Postgres Chat Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Message history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store3": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store3",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_availibility1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book_demo1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is rejected": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warning response2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message history": {
+      "main": [
+        [
+          {
+            "node": "Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check harmful input": {
+      "main": [
+        [
+          {
+            "node": "Filter incoming message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter incoming message": {
+      "main": [
+        [
+          {
+            "node": "Retrieve session messages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warning response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve session messages": {
+      "main": [
+        [
+          {
+            "node": "Check repetitive messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check repetitive messages": {
+      "main": [
+        [
+          {
+            "node": "Is rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map user data": {
+      "main": [
+        [
+          {
+            "node": "Invoke AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Map user data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "submit_user_info": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Check harmful input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "bbfe7087-4a8b-462f-8b54-9c209dc9815e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "UjDFo2Y-5mrNo3p2lwVNH",
+  "tags": []
+}

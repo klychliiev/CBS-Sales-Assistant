@@ -1,0 +1,283 @@
+{
+  "name": "Tool 3: Salesforce integration",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "first_name"
+            },
+            {
+              "name": "last_name"
+            },
+            {
+              "name": "company"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "phone_number"
+            },
+            {
+              "name": "lead_type"
+            },
+            {
+              "name": "lead_request"
+            },
+            {
+              "name": "conversation_session_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ee860a01-5aa5-42b4-a23c-af421246e724",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "company": "={{ $json.company }}",
+        "lastname": "={{ $json.last_name }}",
+        "additionalFields": {
+          "customFieldsUi": {
+            "customFieldsValues": [
+              {
+                "fieldId": "Lead_Type__c",
+                "value": "={{ $json.lead_type }}"
+              },
+              {
+                "fieldId": "Lead_Generated_from__c",
+                "value": "CBS UAE Office"
+              },
+              {
+                "fieldId": "Lead_Source_Details__c",
+                "value": "Lead created through Whatsapp AI Chat"
+              }
+            ]
+          },
+          "description": "={{ $json.lead_request }}",
+          "email": "={{ $json.email }}",
+          "firstname": "={{ $json.first_name }}",
+          "leadSource": "WhatsApp AI",
+          "mobilePhone": "={{ $json.phone_number }}",
+          "owner": "0050X000009nHHWQA2",
+          "status": "Registered"
+        }
+      },
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "979835b5-052f-4ea5-8288-9de6b76af7ee",
+      "name": "Create a lead",
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "nOszjPgeOVGDezOs",
+          "name": "Salesforce Production (Live)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "attachment",
+        "parentId": "={{$json.leadId}}",
+        "name": "Conversation history",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -16
+      ],
+      "id": "20a0df72-fa3d-403f-b03f-a1762084fa3b",
+      "name": "Create an attachment",
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "nOszjPgeOVGDezOs",
+          "name": "Salesforce Production (Live)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "VzTQLMozCEKoAmpU",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/VzTQLMozCEKoAmpU",
+          "cachedResultName": "CBS Sales AI Agent — Conversation history file generation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "conversation_session_id": "={{ $('When Executed by Another Workflow').item.json.conversation_session_id }}",
+            "id_firstItem": "={{ $('Create a lead').first().json.id }}"
+          },
+          "matchingColumns": [
+            "conversation_session_id",
+            "id_firstItem"
+          ],
+          "schema": [
+            {
+              "id": "conversation_session_id",
+              "displayName": "conversation_session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_firstItem",
+              "displayName": "id_firstItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        -16
+      ],
+      "name": "Call Conversation history file generation",
+      "id": "3fabd572-4724-4311-8482-a077d4b3a297"
+    },
+    {
+      "parameters": {
+        "tableId": "lead",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id",
+              "fieldValue": "={{ $json.phone_number.slice(1,-1) }}"
+            },
+            {
+              "fieldId": "first_name",
+              "fieldValue": "={{ $json.first_name }}"
+            },
+            {
+              "fieldId": "last_name",
+              "fieldValue": "={{ $json.last_name }}"
+            },
+            {
+              "fieldId": "company",
+              "fieldValue": "={{ $json.company }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $json.email }}"
+            },
+            {
+              "fieldId": "lead_status",
+              "fieldValue": "REGISTERED"
+            },
+            {
+              "fieldId": "lead_request",
+              "fieldValue": "={{ $json.lead_request }}"
+            },
+            {
+              "fieldId": "followup_count",
+              "fieldValue": "0"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        272,
+        176
+      ],
+      "id": "6456dfd5-a933-4c78-a946-0937aa243555",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "UqjLDiaABrDTBOSA",
+          "name": "CBS Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "first_name": "Rekha",
+          "last_name": "Philip",
+          "company": "Not decided yet",
+          "email": "rek@gmail.com",
+          "phone_number": "+9712344567",
+          "lead_type": "Business Setup",
+          "lead_request": "Company setup in Ras Al Khaimah, UAE (marketing sector)",
+          "conversation_session_id": "971526176693"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Create a lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a lead": {
+      "main": [
+        [
+          {
+            "node": "Call Conversation history file generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Conversation history file generation": {
+      "main": [
+        [
+          {
+            "node": "Create an attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "457b7b0c-bf39-4e94-9523-c5b5b903fb1a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "I1GiAsTuJ9_qMrecKHDM7",
+  "tags": []
+}

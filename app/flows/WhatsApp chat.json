@@ -1,0 +1,270 @@
+{
+  "name": "WhatsApp chat",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b6552d39-5dbe-462c-86af-9cd5c29f3d3a",
+              "leftValue": "={{ $json.messages[0].id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        16
+      ],
+      "id": "efaf9549-95b1-4e4d-b8d0-d25e6b39e327",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "02cb7595-096c-4154-a5db-c309ab909134",
+      "name": "Receive user WhatsApp message",
+      "webhookId": "525e7ccf-c1ac-4174-acd7-e068b0f3ed52",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "9EygN5M8UUKAPpK7",
+          "name": "CBS WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7e0758f-c82d-4803-83a1-af96ae5ee079",
+              "name": "chat_session_id",
+              "value": "={{ $json.messages[0].from }}",
+              "type": "string"
+            },
+            {
+              "id": "4ff0bb72-8ea6-42ac-9a18-8039f273e3e4",
+              "name": "user_message",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            },
+            {
+              "id": "3e8a2dfd-4e0b-4ac8-9e70-fecd2d16f20b",
+              "name": "user_phone_number",
+              "value": "={{ $json.messages[0].from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        16
+      ],
+      "id": "8630adc5-9ffa-49e0-a65f-4059d853e398",
+      "name": "Map user data"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UjDFo2Y-5mrNo3p2lwVNH",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UjDFo2Y-5mrNo3p2lwVNH",
+          "cachedResultName": "CBS Sales AI Agent — AI Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_session_id": "={{ $json.chat_session_id }}",
+            "user_message": "={{ $json.user_message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_session_id",
+              "displayName": "chat_session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_message",
+              "displayName": "user_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        16
+      ],
+      "id": "6f5b64e7-04ab-4743-8c3c-89eed1bd7c4e",
+      "name": "Invoke AI Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log('Incoming data:', JSON.stringify($input.first().json, null, 2));\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        16
+      ],
+      "id": "d2216fd9-2901-40a4-8279-0e51f3549431",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1002284852964912",
+        "recipientPhoneNumber": "={{ $('Map user data').item.json.user_phone_number }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        16
+      ],
+      "id": "4d8942af-314a-4871-ae1e-6c5763fd8621",
+      "name": "Send message",
+      "webhookId": "fecb4432-5482-47fa-aac3-cc935e0e4fcc",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Aw7T0n2F4oFHDzQ5",
+          "name": "CBS WhatsApp Permanent"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# WhatsApp integration",
+        "height": 384,
+        "width": 1440,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "e210c690-f187-440b-be16-17c39cc97bc8",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Map user data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive user WhatsApp message": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map user data": {
+      "main": [
+        [
+          {
+            "node": "Invoke AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoke AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "5a94b477-7143-4596-8a25-a821e41e4d1d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "YSSDdU9IC2poSrSqnUZ32",
+  "tags": []
+}

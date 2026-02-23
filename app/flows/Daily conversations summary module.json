@@ -1,0 +1,663 @@
+{
+  "name": "Daily conversations summary module",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bdf4aeb1-032f-4f74-8094-33e46bbb81a3",
+              "name": "session_id",
+              "value": "={{ $json.session_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        1872
+      ],
+      "id": "0081ea4e-5343-485b-a685-88ba40171338",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        800,
+        1872
+      ],
+      "id": "37ff11c8-5313-4f23-b443-f662a1851050",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1040,
+        1872
+      ],
+      "id": "e8311325-2f59-4479-ae15-bde302dbc5e2",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst combinedItems = items.map((item) => {\n  item.json.combined_msg = `${item.json.user_msg}\\n${item.json.bot_reply}`;\n  return item;\n});\nreturn combinedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        1888
+      ],
+      "id": "4b2902fd-a610-44fc-8131-b9c112c0de56",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ed7bf0a-02d8-432c-8c97-e88a626f74a0",
+              "name": "user_msg",
+              "value": "={{ $json.user_msg }}",
+              "type": "string"
+            },
+            {
+              "id": "bc480def-451f-4875-bc3b-a34e79517c6f",
+              "name": "bot_reply",
+              "value": "={{ $json.bot_reply }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        1888
+      ],
+      "id": "32bf1b1c-6702-4710-b1f7-006e58b1cc73",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "combined_msg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        1888
+      ],
+      "id": "8e6bb7f1-688d-4579-ad17-c5829592846f",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst conversation = items\n  .map((item) => item?.json?.combined_msg.join(\"\\n\"))\n  .join(\"\\n\");\n\nreturn { conversation };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        1888
+      ],
+      "id": "117ecb78-e8ec-49c5-9b15-b07d27272b24",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appX4l9pNok3EXuLN",
+          "mode": "list",
+          "cachedResultName": "CBS Sales Agent",
+          "cachedResultUrl": "https://airtable.com/appX4l9pNok3EXuLN"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl68HHLEaeC2HITO",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appX4l9pNok3EXuLN/tbl68HHLEaeC2HITO"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $('Edit Fields').item.json.session_id }}",
+            "Conversation": "={{ $('Edit Fields2').item.json.conversation }}",
+            "Summary": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Conversation",
+              "displayName": "Conversation",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        3152,
+        1888
+      ],
+      "id": "c0b161d6-ac63-4bd3-991a-2e72dc52ae5b",
+      "name": "Airtable",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "bUztrfasrVzYedHQ",
+          "name": "CBS Airtable Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e90cc082-521c-4655-8545-6161af1a99bd",
+              "name": "conversation",
+              "value": "={{ $json.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2480,
+        1888
+      ],
+      "id": "7ae77201-c298-498d-b58f-f299bfc9d630",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.conversation }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Summarize the conversation between the user and the sales agent. Extract and include the following details:\n\nUser's name, email and company name.\n\nSize of the company (e.g., number of employees) (if provided; if not also specify it).\n\nExplicit statement with details about user request (setting up a business, consultation, what kind of consultation, looking for a job, etc.)\n\nBooking-related information including preferred booking time, time zone, phone number, and email address.\n\nAppointment was booked or not.\n\nEnsure the summary is clear, capturing all important details from the conversation."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        2768,
+        1888
+      ],
+      "id": "8420bc8a-b435-4845-8ff3-e1ae326e67fb",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2688,
+        2176
+      ],
+      "id": "85819c53-12c1-4cc9-9856-b2a6522d696e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "e332HfeBO4KtdOcN",
+          "name": "CBS OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        1872
+      ],
+      "id": "39f37eef-6ac9-48dd-8618-d2d4043e81e1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "kyrylo.klychliiev@gmail.com",
+        "subject": "Sales agent daily conversation summary. ",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2256,
+        1632
+      ],
+      "id": "c0c4ab22-7e2e-400a-b426-7ba9cb8878f9",
+      "name": "Gmail",
+      "webhookId": "7a5ef404-6123-453d-adb3-eda6201aeee2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qJV1iZUlifzRgggt",
+          "name": "TEST Kyrylo Gmail"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>CBS AI Sales Agent Update</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            color: #2596be;\n            line-height: 1.6;\n            margin: 0;\n            padding: 0;\n        }\n        .email-container {\n            width: 100%;\n            max-width: 600px;\n            margin: 0 auto;\n            padding: 20px;\n            background-color: #f4f4f4;\n        }\n        .email-header {\n            background-color: #3b4a57;\n            color: #fff;\n            padding: 20px;\n            text-align: center;\n        }\n        .email-content {\n            background-color: #fff;\n            padding: 20px;\n            border-radius: 8px;\n        }\n        .email-content p {\n            font-size: 16px;\n            margin: 0 0 10px 0;\n        }\n.button {\n    display: inline-block;\n    background-color: #2596be; /* Blue background */\n    color: #fff !important; /* Force white text color */\n    padding: 10px 20px;\n    border-radius: 5px;\n    text-decoration: none;\n    font-size: 16px;\n}\n\n\n        .footer {\n            text-align: center;\n            font-size: 12px;\n            color: #777;\n            margin-top: 20px;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"email-container\">\n        <div class=\"email-header\">\n            <h2>CBS AI Sales Agent Update</h2>\n        </div>\n        <div class=\"email-content\">\n            <p>Hi there,</p>\n            <p>CBS AI Sales Agent has completed <strong>{{ $json.itemCount }}</strong> conversations today.</p>\n            <p>Please visit the link below to view the conversations:</p>\n            <p><a href=\"https://airtable.com/app7ZnI3Ys7TpTiG7/pagh0fVXR6Nf9pROs?YKTo5%3Asort=eyJwZWxKMkdiTHVnVDhWaXdRYiI6W3siY29sdW1uSWQiOiJmbGRhUEZRZkhMMVJ2b2VyZSIsImFzY2VuZGluZyI6ZmFsc2V9XX0&YKTo5%3Agroup=eyJwZWxKMkdiTHVnVDhWaXdRYiI6W3siY29sdW1uSWQiOiJmbGRhUEZRZkhMMVJ2b2VyZSIsImFzY2VuZGluZyI6ZmFsc2V9XX0\" class=\"button\">View Conversations</a></p>\n        </div>\n        <div class=\"footer\">\n            <p>If you have any questions, feel free to reach out to CBS support team.</p>\n        </div>\n    </div>\n</body>\n</html>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1408,
+        1680
+      ],
+      "id": "5e1c926f-4027-41cd-afdc-ff4af833e6e1",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst itemCount = items.length;\n\nreturn { itemCount };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        1680
+      ],
+      "id": "102d2e2e-a207-4ea8-be49-7f34a3631019",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "conversation_memory",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "created_at",
+              "condition": "eq",
+              "keyValue": "={{ $now.format('yyyy-MM-dd') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        432,
+        1872
+      ],
+      "id": "6aeddc07-51bc-4084-9ab5-8471c8ad69e8",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "UqjLDiaABrDTBOSA",
+          "name": "CBS Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "conversation_memory",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.session_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        1888
+      ],
+      "id": "389685e2-900f-403f-8aae-1fe65dfd479b",
+      "name": "Get many rows1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "UqjLDiaABrDTBOSA",
+          "name": "CBS Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n # SUMMARY MODULE\n",
+        "height": 784,
+        "width": 3312,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        1584
+      ],
+      "typeVersion": 1,
+      "id": "f08aa2a1-9761-4fc9-bbca-ee6781687860",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "toRecipients": "juanito.garcia@cbs-uae.ae,kyrylo.klychliiev@gmail.com,rekha.philip@cbs-uae.ae",
+        "subject": "CBS Sales agent daily conversation summary",
+        "bodyContent": "={{ $json.html }}",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        1680
+      ],
+      "id": "1c574faa-129f-4b4e-91ae-92177aeff862",
+      "name": "Send a message",
+      "webhookId": "0c7acd61-23e3-43a2-8cbe-523225cbdd65",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "bSCCZ2r84IiTNw0K",
+          "name": "Juanito Garcia | CBS"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c30c000d-2c30-447f-bca8-a796fe536441",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca6eca808fae036a2ab62862c4b4b2ad9a473f1b9a229e5b366f83f5dc2e4aea"
+  },
+  "id": "8nsI-PGfmeeTQ6qsp5_-3",
+  "tags": []
+}
